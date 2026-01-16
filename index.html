@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SinalVIP Futebol</title>
+
+<style>
+:root{
+  --bg:#070B14;
+  --panel:#0C1222;
+  --text:#EAF0FF;
+  --muted:#A9B4D0;
+  --line:rgba(255,255,255,.08);
+  --good:#18E299;
+  --bad:#FF5A6A;
+  --accent:#1ED760;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Arial;
+  background:linear-gradient(180deg,#02050a,#070b14);
+  color:var(--text);
+  padding-bottom:90px;
+}
+
+.top{
+  padding:16px;
+  border-bottom:1px solid var(--line);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+}
+.brand{
+  display:flex;
+  gap:10px;
+  align-items:center;
+  min-width:0;
+}
+.logo{
+  width:44px;
+  height:44px;
+  border-radius:14px;
+  background:linear-gradient(135deg,#1ED760,#0fa);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-weight:900;
+  color:#022;
+  flex:0 0 auto;
+}
+.brand b{display:block}
+.brand small{color:var(--muted)}
+.btn{
+  padding:10px 16px;
+  border-radius:999px;
+  border:none;
+  background:linear-gradient(135deg,#1ED760,#0fa);
+  font-weight:900;
+  cursor:pointer;
+  white-space:nowrap;
+}
+.app{padding:16px}
+
+.filters{
+  display:flex;
+  gap:10px;
+  margin-bottom:12px;
+}
+.chip{
+  border:1px solid var(--line);
+  background:rgba(255,255,255,.03);
+  color:var(--text);
+  padding:10px 12px;
+  border-radius:999px;
+  font-weight:800;
+  cursor:pointer;
+  font-size:13px;
+}
+.chip.active{
+  border-color:rgba(30,215,96,.55);
+  box-shadow:0 0 0 3px rgba(30,215,96,.12);
+}
+
+.card{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:14px;
+  margin-bottom:14px;
+}
+.match{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:10px;
+}
+.title{
+  font-weight:900;
+  font-size:16px;
+  line-height:1.2;
+}
+.meta{
+  margin-top:6px;
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  color:var(--muted);
+  font-size:12px;
+}
+.badge{
+  padding:6px 10px;
+  border-radius:999px;
+  font-size:12px;
+  font-weight:800;
+  flex:0 0 auto;
+}
+.ok{background:rgba(24,226,153,.15);color:var(--good)}
+.no{background:rgba(255,90,106,.15);color:var(--bad)}
+
+.kpis{
+  display:flex;
+  gap:10px;
+  margin-top:12px;
+  flex-wrap:wrap;
+}
+.kpi{
+  flex:1 1 120px;
+  border:1px solid var(--line);
+  background:rgba(255,255,255,.03);
+  border-radius:14px;
+  padding:10px;
+}
+.kpi .label{font-size:12px;color:var(--muted)}
+.kpi .value{font-weight:900;font-size:16px;margin-top:4px}
+
+.reason{
+  margin-top:10px;
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.35;
+}
+
+.footer{
+  position:fixed;
+  bottom:0;
+  left:0;
+  right:0;
+  padding:12px;
+  background:#070b14;
+  border-top:1px solid var(--line);
+}
+.footer a{
+  display:block;
+  text-align:center;
+  background:linear-gradient(135deg,#1ED760,#0fa);
+  color:#022;
+  padding:14px;
+  border-radius:999px;
+  font-weight:900;
+  text-decoration:none;
+}
+.empty{
+  opacity:.85;
+  border:1px dashed var(--line);
+  background:rgba(255,255,255,.02);
+  border-radius:16px;
+  padding:16px;
+  color:var(--muted);
+  text-align:center;
+}
+</style>
+</head>
+
+<body>
+
+<div class="top">
+  <div class="brand">
+    <div class="logo">SV</div>
+    <div style="min-width:0">
+      <b>SinalVIP Futebol</b>
+      <small>Jogos filtrados • Mais assertividade</small>
+    </div>
+  </div>
+
+  <button class="btn"
+    onclick="window.open('https://wa.me/5517996534170?text=Quero%20assinar%20o%20SinalVIP%20Futebol','_blank')">
+    💎 Assinar VIP
+  </button>
+</div>
+
+<div class="app">
+  <div class="filters">
+    <button class="chip active" id="f_todos" onclick="setFiltro('todos')">📅 Todos</button>
+    <button class="chip" id="f_aprov" onclick="setFiltro('aprovado')">✅ Aprovados</button>
+    <button class="chip" id="f_nao" onclick="setFiltro('nao')">⛔ Não aprovados</button>
+  </div>
+
+  <div id="lista"></div>
+</div>
+
+<div class="footer">
+  <a href="https://wa.me/5517996534170?text=Quero%20assinar%20o%20SinalVIP%20Futebol" target="_blank">
+    FALAR NO WHATSAPP
+  </a>
+</div>
+
+<script>
+/** ✅ COMO ATUALIZAR JOGOS:
+ * Adicione itens aqui embaixo. A data deve estar no formato: "2026-01-16 21:30"
+ */
+const jogos = [
+  {
+    liga: "Brasil - Série A",
+    casa: "Flamengo",
+    fora: "Palmeiras",
+    dataHora: "2026-01-16 21:30",
+    prob: 72,
+    status: "aprovado",
+    entrada: "Over 1.5 gols",
+    motivo: "Boa fase + mando de campo + tendência ofensiva."
+  },
+  {
+    liga: "Espanha - La Liga",
+    casa: "Real Madrid",
+    fora: "Barcelona",
+    dataHora: "2026-01-16 17:00",
+    prob: 58,
+    status: "nao",
+    entrada: "",
+    motivo: "Clássico com alto nível de imprevisibilidade."
+  }
+];
+
+let filtro = "todos";
+
+function parseDataHora(str){
+  // "YYYY-MM-DD HH:MM" -> Date local
+  const [d, t] = str.split(" ");
+  const [Y,M,D] = d.split("-").map(Number);
+  const [h,m] = t.split(":").map(Number);
+  return new Date(Y, M-1, D, h, m, 0);
+}
+
+function fmtData(date){
+  return date.toLocaleString("pt-BR", { day:"2-digit", month:"2-digit", year:"numeric", hour:"2-digit", minute:"2-digit" });
+}
+
+function setFiltro(val){
+  filtro = val;
+  document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+  document.getElementById("f_todos").classList.toggle("active", val==="todos");
+  document.getElementById("f_aprov").classList.toggle("active", val==="aprovado");
+  document.getElementById("f_nao").classList.toggle("active", val==="nao");
+  render();
+}
+
+function render(){
+  const agora = new Date();
+  const lista = document.getElementById("lista");
+  lista.innerHTML = "";
+
+  const filtrados = jogos
+    .map(j => ({...j, dt: parseDataHora(j.dataHora)}))
+    // ✅ evita jogos antigos
+    .filter(j => j.dt >= agora)
+    // ✅ aplica filtro de status
+    .filter(j => filtro==="todos" ? true : (filtro==="aprovado" ? j.status==="aprovado" : j.status==="nao"))
+    // ✅ ordena por data
+    .sort((a,b)=>a.dt-b.dt);
+
+  if(!filtrados.length){
+    lista.innerHTML = `<div class="empty">Nenhum jogo disponível no filtro atual (ou todos já passaram).<br><br>
+    ✅ Dica: atualize a lista de jogos no final do código (array <b>jogos</b>).</div>`;
+    return;
+  }
+
+  filtrados.forEach(j=>{
+    const aprovado = j.status === "aprovado";
+    const badge = aprovado
+      ? `<span class="badge ok">✅ APROVADO</span>`
+      : `<span class="badge no">⛔ NÃO APROVADO</span>`;
+
+    const entrada = aprovado && j.entrada
+      ? `<div class="kpi"><div class="label">Entrada sugerida</div><div class="value">${j.entrada}</div></div>`
+      : `<div class="kpi"><div class="label">Entrada sugerida</div><div class="value">—</div></div>`;
+
+    const html = `
+      <div class="card">
+        <div class="match">
+          <div>
+            <div class="title">${j.casa} <span style="color:var(--muted)">x</span> ${j.fora}</div>
+            <div class="meta">
+              <span>🏆 ${j.liga}</span>
+              <span>🕒 ${fmtData(j.dt)}</span>
+            </div>
+          </div>
+          ${badge}
+        </div>
+
+        <div class="kpis">
+          <div class="kpi">
+            <div class="label">Probabilidade</div>
+            <div class="value">${j.prob}%</div>
+          </div>
+          ${entrada}
+        </div>
+
+        <div class="reason">🧠 <b>Motivo:</b> ${j.motivo}</div>
+      </div>
+    `;
+    lista.insertAdjacentHTML("beforeend", html);
+  });
+}
+
+render();
+setInterval(render, 60000); // atualiza a cada 1 minuto
+</script>
+
+</body>
+</html>
